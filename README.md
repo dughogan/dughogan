@@ -39,7 +39,6 @@ Most of what I publish is tooling for ComfyUI and Nuke that came out of real sho
 | [Film Finish](https://github.com/dughogan/DUGCO_Tools#film-finish) | Make AI renders read as 35mm film. |
 | [Plate Relight](https://github.com/dughogan/DUGCO_Tools#plate-relight) | Relight and clean up real footage without replacing the plate's pixels. |
 | [Track Path To Shot](https://github.com/dughogan/DUGCO_Tools#track-path-to-shot) | Draw a route on frame 1 and it sticks to the surface for the whole shot. |
-| [Comfy Workflow Tracker](https://github.com/dughogan/DUGCO_Tools#comfy-workflow-tracker) | Audit a workflow's models and licences, record a shot's life, package it for legal. |
 | [Frame Tools](https://github.com/dughogan/DUGCO_Tools#frame-tools) | Repeat video latent frames, and keep every Nth image. |
 | [waitingMusak](https://github.com/dughogan/DUGCO_Tools#waitingmusak) | Your GPU is working hard. You are on hold. Elevator music while a workflow runs, and a phone-friendly render monitor. |
 
