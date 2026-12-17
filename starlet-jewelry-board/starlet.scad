@@ -7,7 +7,7 @@
 // Frame coords: x across, y up the wall, z out from the wall (bed = wall side).
 use <fonts/Poppins-Medium.ttf>
 
-part = "frame";   // "frame" | "panel" | "tray" | "assembly"
+part = "frame";   // "frame" | "panel" | "tray" | "guide" | "assembly"
 
 /* [Board] */
 W       = 120;
@@ -52,6 +52,8 @@ kh_head = 10; kh_slot = 5.2; kh_z = 11; kh_len = 7;
 /* [Wall mounting] */
 key_x = 15; key_y = 140;
 screw_head = 8.6; screw_shank = 4.4; slot_len = 7;
+guide_t = 3;      // hanging guide thickness = how far the screw heads should stand off the wall
+guide_h = 70;     // guide covers the top 70 mm of the board
 
 $fn = 64;
 pz      = board_t + gap;            // panel back face
@@ -120,9 +122,39 @@ module frame() difference() {
   // wall keyholes (behind the panel)
   for (s=[-1,1]) translate([s*key_x, key_y, 0]) {
     translate([0,0,-1]) cylinder(d=screw_head, h=1 + 5.2);
+    // 45-degree funnel so the screw head finds the hole by feel (prints fine: 45 deg)
+    translate([0,0,-0.01]) cylinder(d1=screw_head + 5, d2=screw_head, h=2.5);
     translate([0,0,-1]) hull() { cylinder(d=screw_shank, h=2.8); translate([0,slot_len,0]) cylinder(d=screw_shank, h=2.8); }
     translate([0,0,1.8]) hull() { cylinder(d=screw_head, h=3.4); translate([0,slot_len,0]) cylinder(d=screw_head, h=3.4); }
   }
+}
+
+// ---------- hanging guide (prints flat) ----------
+// A ghost of the top of the board. Hold it on the wall where the board's top should be,
+// level its straight bottom edge, and mark through the two holes: that's where the
+// screws go (the board slides down onto them, so it lands exactly here).
+// The fork on the side sets the screw depth: slip it under the head and drive the screw
+// until the head just touches it.
+y_screw = key_y + slot_len;           // where the screws end up, in board coordinates
+module guide() linear_extrude(guide_t) difference() {
+  union() {
+    difference() {
+      intersection() { outline(); translate([-W, H - guide_h]) square([2*W, guide_h + 1]); }
+      // lighten: open the middle, keep a ring plus a bar through the screw marks
+      difference() {
+        offset(r=-8) outline();
+        translate([-W, 0]) square([2*W, y_screw + 8]);
+      }
+    }
+    // depth-gauge fork on the right side
+    translate([W/2 - 2, H - guide_h]) square([16, 16]);
+  }
+  // screw marks
+  for (s=[-1,1]) translate([s*key_x, y_screw]) circle(d=3.5, $fn=24);
+  // centre notches, top and bottom, for lining up with a centre line
+  for (y=[H, H - guide_h]) translate([0, y]) rotate(45) square(3, center=true);
+  // fork slot: fits around the screw shank, not the head
+  translate([W/2 + 6, H - guide_h + 8]) { circle(d=screw_shank + 0.4, $fn=24); translate([0, -(screw_shank+0.4)/2]) square([20, screw_shank + 0.4]); }
 }
 
 // ---------- earring panel (prints flat) ----------
@@ -191,6 +223,7 @@ if (part == "frame") frame();
 else if (part == "panel") panel();
 else if (part == "panel_fitted") panel_fitted();
 else if (part == "tray") tray();
+else if (part == "guide") guide();
 else if (part == "assembly") {
   color("#f3c9d8") frame();
   color("#c9b6ef") translate([0,0,pz]) panel_fitted();

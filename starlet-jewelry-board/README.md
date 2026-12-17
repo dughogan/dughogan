@@ -17,13 +17,19 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 - **Earring panel:** put a finger in the scoop at the bottom of the arch and pull the panel firmly toward you. It unclips. To put it back, line up the 4 pegs on the back with the holes in the board and press until you hear both bottom corners click.
 - **How it stays put:** shoulders around the 4 pegs rest on the board, so the panel can't be pushed in too far. The pegs keep it from sliding sideways. Two small spring arms cut into the bottom edge of the panel each have a bump that snaps into a groove in the frame. That's what holds it on. The arms and bumps print flat with the panel, so there are no extra parts.
 - **Tray:** lift it about 7 mm and pull it off. To put it back, hang it on the two posts and let it drop.
-- **On the wall:** use 2 × #6 / 3.5 mm screws with the heads about 3 mm out from the wall (they sit behind the earring panel). Hang the frame on them and slide it down.
+- **On the wall:** print the hanging guide (`starlet_hanging_guide.stl`, about 10 minutes). It's the same shape as the top of the board.
+  1. Hold the guide on the wall where you want the top of the board. Put a level on its straight bottom edge.
+  2. Mark through the two holes with a pencil. Those are the screw spots (30 mm apart).
+  3. Drive two #6 / 3.5 mm screws into the marks (use anchors in drywall).
+  4. Slide the fork on the side of the guide under each screw head. Tighten the screw until the head just touches the fork, then pull the fork out. The heads now stand 3 mm off the wall, which is what the keyholes need.
+  5. Put the board over the screws (the holes on the back have funnels, so you can find them by feel) and slide it down about 7 mm. It ends up exactly where the guide was.
 
 ## Printing: 3 parts, no supports
 | Part | File | Orientation | Colour idea |
 |---|---|---|---|
 | Frame | `starlet_frame.stl` | flat back on the bed, as exported | pastel glow |
 | Earring panel | `starlet_panel.stl` | front face down, pegs up, as exported | duochrome |
+| Hanging guide | `starlet_hanging_guide.stl` | flat, as exported | any (not on display) |
 | Tray | `starlet_tray.stl` | upright, open top, as exported (the bottom corners are 45° chamfers, so no supports) | duochrome |
 
 - 0.2 mm layers, 3–4 walls, 15 % infill, **supports OFF**.
