@@ -6,7 +6,7 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 
 | Section | What it does |
 |---|---|
-| **Earring panel** | 206 holes on a 7 mm grid, filling the whole arch. **Pulls straight off**: put studs and backs on in your hand or on a table, then press it back on. When it's hung, there's a 10 mm gap behind it for the backs. |
+| **Earring panel** | 204 holes on a 7 mm grid, filling the whole arch. **Clicks on, pulls off**: put studs and backs on in your hand or on a table, then press it back on. When it's hung, there's a 10 mm gap behind it for the backs. |
 | **Necklace pegs** | Top row of 5 longer pegs. |
 | **Bracelet pegs** | Lower row of 4 shorter pegs. |
 | **Tray** | Lifts off. Holds spare studs and rings, with "Emma" engraved on the front. |
@@ -14,7 +14,8 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 ![panel off](render_panel_off.png)
 
 ## Using it
-- **Earring panel:** put a finger in the scoop at the bottom of the arch and pull the panel straight toward you. To put it back, line up the 4 pegs on the back with the holes in the board and press.
+- **Earring panel:** put a finger in the scoop at the bottom of the arch and pull the panel firmly toward you. It unclips. To put it back, line up the 4 pegs on the back with the holes in the board and press until you hear both bottom corners click.
+- **How it stays put:** shoulders around the 4 pegs rest on the board, so the panel can't be pushed in too far. The pegs keep it from sliding sideways. Two small spring arms cut into the bottom edge of the panel each have a bump that snaps into a groove in the frame. That's what holds it on. The arms and bumps print flat with the panel, so there are no extra parts.
 - **Tray:** lift it about 7 mm and pull it off. To put it back, hang it on the two posts and let it drop.
 - **On the wall:** use 2 × #6 / 3.5 mm screws with the heads about 3 mm out from the wall (they sit behind the earring panel). Hang the frame on them and slide it down.
 
@@ -27,7 +28,10 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 
 - 0.2 mm layers, 3–4 walls, 15 % infill, **supports OFF**.
 - The frame is 210 mm tall, so it needs a 220 mm or larger bed.
-- The panel pegs have small crush ribs. If the panel is too loose or too tight, change `rib` in `starlet.scad` (0.35 mm by default) and reprint only the panel.
+- **Click too weak** (the panel falls off): raise `catch_out` (1.0 → 1.2) or `arm_h` (2.4 → 2.8).
+- **Click too stiff** (the panel is hard to take off): lower `catch_out` (to 0.8) or `arm_h` (to 2.0).
+- Both of these change only the panel, so reprint just the panel. The pegs have light crush ribs (`rib`, 0.2 mm) that locate the panel; they don't hold it.
+- Print the panel with at least 3 perimeters so the spring arms are solid plastic. PETG or PLA both work; PETG survives more on/off cycles.
 
 ## Customising (`starlet.scad`, OpenSCAD)
 - `name` and `name_font` set the engraving on the tray. Poppins Medium is included (SIL Open Font License).

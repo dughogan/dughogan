@@ -26,7 +26,16 @@ pitch    = 7;
 cl       = 0.4;   // gap between panel and frame
 pin_x    = 4.5*7;  pin_ys = [93 + 10*7 + 3.5 - 63, 93 + 9*7 + 3.5];  // pegs sit between holes, so the pattern is unbroken
 pin_d    = 4.0; pin_len = 4; sock_d = 4.25; shoulder_d = 6;
-rib      = 0.35;  // crush-rib height: raise if the panel is loose, lower if tight
+rib      = 0.2;   // light crush ribs on the pegs: they locate the panel, the latches hold it
+
+/* [Click latches] */
+latch_x0   = 18;   // spring arm starts here (attached end) ...
+latch_len  = 24;   // ... and runs outward this far (free end carries the catch)
+arm_h      = 2.4;  // arm depth: thicker = stiffer click
+slot_w     = 1.0;  // room for the arm to flex
+catch_w    = 5;
+catch_out  = 1.0;  // how far the catch sticks out below the panel edge
+groove_d   = 1.0;  // groove depth in the frame (catch_out - cl = 0.6 mm of snap)
 
 /* [Pegs] */
 neck_y = 64; neck_n = 5; neck_dx = 21; neck_L = 24; peg_d = 6;
@@ -91,6 +100,15 @@ module frame() difference() {
   }
   // sockets for the panel pegs
   for (x=[-pin_x, pin_x], y=pin_ys) translate([x, y, board_t - pin_len - 0.5]) cylinder(d=sock_d, h=pin_len + 1, $fn=32);
+  // latch grooves in the bottom of the frame window, with an entry chamfer above
+  for (s=[-1,1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
+    xg = latch_x0 + latch_len - catch_w - 1.5;
+    translate([xg, frame_y0 + rim - groove_d, pz - 0.3]) cube([catch_w + 2, groove_d + 0.01, panel_t + 0.6]);
+    hull() {
+      translate([xg, frame_y0 + rim - 0.01, pz + panel_t + 0.6]) cube([catch_w + 2, 0.02, 0.01]);
+      translate([xg, frame_y0 + rim - 0.8, rim_top]) cube([catch_w + 2, 0.81, 0.02]);
+    }
+  }
   // finger scoop in the bottom of the frame to grab the panel
   translate([0, frame_y0 + rim/2, rim_top + 6]) scale([1.6, 1, 1]) sphere(r=10.5, $fn=64);
   // wall keyholes (behind the panel)
@@ -103,9 +121,26 @@ module frame() difference() {
 
 // ---------- earring panel (prints flat) ----------
 // modelled as fitted: back face at z=0, pegs reach back to the board (negative z)
+y_pb = frame_y0 + rim + cl;   // panel bottom edge
+module latch_catch() {   // ramped on the back (snap in) and the front (pull out)
+  xc = latch_x0 + latch_len - catch_w - 0.5;
+  hull() {
+    translate([xc, y_pb - 0.1,       0])    cube([catch_w, 0.11, 0.01]);
+    translate([xc, y_pb - catch_out, 1.2])  cube([catch_w, catch_out + 0.01, 0.8]);
+    translate([xc, y_pb - 0.4,       panel_t - 0.01]) cube([catch_w, 0.41, 0.01]);
+  }
+}
 module panel_fitted() difference() {
   union() {
-    linear_extrude(panel_t) panel2d();
+    difference() {
+      linear_extrude(panel_t) panel2d();
+      // cut the spring arms free (slot behind each arm + cut at its free end)
+      for (s=[-1,1]) mirror([s < 0 ? 1 : 0, 0, 0]) translate([0,0,-1]) linear_extrude(panel_t + 2) {
+        translate([latch_x0, y_pb + arm_h]) square([latch_len + slot_w, slot_w]);
+        translate([latch_x0 + latch_len, y_pb - 1]) square([slot_w, arm_h + 1 + slot_w]);
+      }
+    }
+    for (s=[-1,1]) mirror([s < 0 ? 1 : 0, 0, 0]) latch_catch();
     for (x=[-pin_x, pin_x], y=pin_ys) translate([x, y, 0]) {
       translate([0,0,-gap]) cylinder(d=shoulder_d, h=gap + 0.01, $fn=40);                 // standoff
       translate([0,0,-gap - pin_len]) cylinder(d=pin_d, h=pin_len + 0.01, $fn=32);         // peg
