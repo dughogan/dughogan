@@ -9,7 +9,7 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 | **Earring panel** | 204 holes on a 7 mm grid, filling the whole arch. **Clicks on, pulls off**: put studs and backs on in your hand or on a table, then press it back on. When it's hung, there's a 10 mm gap behind it for the backs. |
 | **Necklace pegs** | Top row of 5 longer pegs. |
 | **Bracelet pegs** | Lower row of 4 shorter pegs. |
-| **Tray** | Lifts off. Holds spare studs and rings, with "Emma" engraved on the front. |
+| **Tray** | Full width of the board and flush with its bottom edge, so its outline continues the board's. Lifts off. Holds spare studs and rings, with "Emma" engraved on the front. |
 
 ![panel off](render_panel_off.png)
 
@@ -24,7 +24,7 @@ A simple arch, like an arch mirror. It's 120 × 210 mm and stands about 4 cm off
 |---|---|---|---|
 | Frame | `starlet_frame.stl` | flat back on the bed, as exported | pastel glow |
 | Earring panel | `starlet_panel.stl` | front face down, pegs up, as exported | duochrome |
-| Tray | `starlet_tray.stl` | upright, open top, as exported | duochrome |
+| Tray | `starlet_tray.stl` | upright, open top, as exported (the bottom corners are 45° chamfers, so no supports) | duochrome |
 
 - 0.2 mm layers, 3–4 walls, 15 % infill, **supports OFF**.
 - The frame is 210 mm tall, so it needs a 220 mm or larger bed.

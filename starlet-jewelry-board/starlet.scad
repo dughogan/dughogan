@@ -43,8 +43,8 @@ brac_y = 44; brac_n = 4; brac_dx = 24; brac_L = 14;
 tip    = 5;
 
 /* [Tray] */
-tray_w = 100; tray_dp = 20; tray_ht = 24; tray_wall = 2.4; tray_r = 6;
-tray_y0 = 4;
+tray_w = W;   tray_dp = 20; tray_ht = 24; tray_wall = 2.4; tray_r = 6;
+tray_y0 = 0;   // tray sits flush with the bottom of the board, full width
 name = "Emma"; name_font = "Poppins:style=Medium"; name_size = 8; name_depth = 0.8;
 post_x = 30; post_head = 9.4; post_stem = 4.6;
 kh_head = 10; kh_slot = 5.2; kh_z = 11; kh_len = 7;
@@ -61,7 +61,13 @@ yc      = H - W/2;                  // arch centre
 // ---------- 2D ----------
 module outline(o=0) offset(r=o) hull() {
   translate([0, yc]) circle(d=W, $fn=180);
-  for (s=[-1,1]) translate([s*(W/2 - r_bot), r_bot]) circle(r=r_bot);
+  for (s=[-1,1]) translate([s*(W/2 - r_bot), r_bot]) foot();
+}
+// bottom corner: round, but the last few mm turn into a 45-degree chamfer so the
+// tray (which shares this outline and prints upright) needs no supports
+module foot() intersection() {
+  hull() { circle(r=r_bot); translate([0, -r_bot*sqrt(2)]) square(0.01, center=true); }
+  translate([-2*r_bot, -r_bot]) square(4*r_bot);
 }
 module arch_zone() intersection() { outline(); translate([-W, frame_y0]) square([2*W, H]); }
 module window() intersection() { outline(-rim); translate([-W, frame_y0 + rim]) square([2*W, H]); }
@@ -163,9 +169,15 @@ module panel() rotate([180,0,0]) translate([0,0,-panel_t]) panel_fitted();
 // ---------- tray (prints upright, open top) ----------
 // local coords: x across, y = depth (back wall at y=0), z up
 module tray2d(o=0) translate([-tray_w/2+tray_r, tray_r]) offset(r=tray_r+o) square([tray_w-2*tray_r, tray_dp-2*tray_r]);
+// front silhouette of the tray = the board's own outline, so the two read as one piece
+module tray_prof(o=0) offset(r=o) intersection() {
+  translate([0, -tray_y0]) outline();
+  translate([-W, 0]) square([2*W, tray_ht + 10]);
+}
+module along_y(o) translate([0, tray_dp + 1, 0]) rotate([90,0,0]) linear_extrude(tray_dp + 2) tray_prof(o);
 module tray() difference() {
-  linear_extrude(tray_ht) tray2d();
-  translate([0,0,tray_wall]) linear_extrude(tray_ht) tray2d(-tray_wall);
+  intersection() { linear_extrude(tray_ht) tray2d(); along_y(0); }
+  intersection() { translate([0,0,tray_wall]) linear_extrude(tray_ht) tray2d(-tray_wall); along_y(-tray_wall); }
   for (s=[-1,1]) translate([s*post_x, -1, 0]) rotate([-90,0,0]) mirror([0,1,0]) {
     translate([0,kh_z,0]) cylinder(d=kh_head, h=tray_wall+2);
     hull() { translate([0,kh_z,0]) cylinder(d=kh_slot, h=tray_wall+2); translate([0,kh_z+kh_len,0]) cylinder(d=kh_slot, h=tray_wall+2); }
