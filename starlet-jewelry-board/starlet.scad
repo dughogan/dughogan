@@ -1,157 +1,184 @@
-// STARLET v3: wall jewelry frame, Old-Hollywood vanity arch
-// - Earrings go on REMOVABLE SLATS: lift a slat out, put studs + backs on in
-//   your hand, drop it back in. There is also a 10 mm gap behind each slat.
-// - Necklaces hang on the bulbs along the open bottom.
-// Parts (all print flat, as exported, no supports):
-//   part="frame"  colour 1 (e.g. glow pastel)
-//   part="slats"  colour 2 (e.g. duochrome), 4 pieces
-// Units mm. Frame: z=0 is the wall side (on the bed).
+// STARLET v4: wall jewelry organiser, Old-Hollywood vanity arch
+//   * Lift-off EARRING PANEL full of holes: take it off, put studs + backs on
+//     in your hand or on the table, drop it back in.
+//   * Top row of hooks = necklaces, lower shorter row = bracelets.
+//   * Lift-off TRAY at the bottom for extras.
+//   * Name on the crown in upright marquee letters.
+// Every part prints flat as exported with NO supports.
+// Units mm.  Frame coords: x across, y up the wall, z out from the wall (bed = wall side).
 
-part = "frame";   // "frame" | "slat" | "slats" | "assembly"
+part = "frame";   // "frame" | "panel" | "tray" | "assembly"
 
-/* [Size] */
-W       = 110;
-H       = 165;
+/* [Board] */
+W       = 120;
+H       = 200;
 r_bot   = 14;
-T       = 19;     // frame depth off the wall
-plate_t = 3;      // back plate
-rim_w   = 8;      // frame width
-r_edge  = 3.5;    // rounded front edge of the frame
+board_t = 7;
+r_edge  = 3;
 chamfer = 0.6;
 
-/* [Earring slats] */
-slat_ys = [52, 68, 84, 100];  // slat centre heights
-slat_h  = 9;      // slat height
-slat_t  = 3;      // slat thickness
-slat_z  = 13;     // slat back face distance from wall (gap behind = slat_z - plate_t)
-tab_h   = 6;      // end-tab height
-tab_d   = 4.5;    // how far tabs go into the frame
-drop    = 7;      // slat drops this far to lock
-cl      = 0.3;    // clearance
-hole_d  = 2.4;
-hole_dx = 8;
+/* [Name] */
+name      = "EMMA";
+name_font = "Liberation Sans:style=Bold";
+name_size = 13;
+name_spacing = 1.35;
+name_y    = 180;
+name_h    = 1.2;
 
-/* [Necklace bulbs] */
-n_bulbs = 4;
-bulb_dx = 22;
-bulb_y  = 20;
-stem_d  = 8;
-stem_l  = 9;
-globe_d = 12;
+/* [Earring panel] */
+win_y0  = 78;      // window outer bottom
+win_y1  = 162;     // window outer top
+win_hw  = 54;      // window outer half-width
+win_rim = 7;
+win_r   = 10;      // window corner radius
+gap     = 10;      // room behind the panel for earring backs
+panel_t = 3;
+hole_d  = 2.2;
+pitch   = 7;       // hole grid
+tab_h   = 6;
+tab_d   = 4;
+tab_rel = [10, 48];  // tab heights on the panel
+drop    = 7;
+cl      = 0.3;
 
-/* [Header + mounting] */
-header_y  = 117;  // solid crown of the arch starts here
-header_t  = 15;
-key_x     = 20;
-key_y     = 132;
-screw_head  = 8.6;  // #6 / 3.5 mm pan or wafer head
-screw_shank = 4.4;
-slot_len    = 7;
-name      = "";     // raised name on the crown, e.g. "Emmy"
-name_font = "Liberation Serif:style=Bold Italic";
-name_size = 9;
+/* [Hooks] */
+neck_y = 64;  neck_n = 5; neck_dx = 22; neck_L = 26; neck_d = 6.5;
+brac_y = 44;  brac_n = 4; brac_dx = 26; brac_L = 14; brac_d = 6;
+tip    = 6;   // 45-degree upturn on each hook
 
-$fn = 64;
-R_in = W/2 - rim_w;
+/* [Tray] */
+tray_w = 100; tray_dp = 20; tray_ht = 24; tray_wall = 2.4; tray_r = 6;
+tray_y0 = 4;          // tray bottom height on the board
+post_x  = 30;         // tray hangs on two mushroom posts at +/- post_x
+post_head = 9.4; post_stem = 4.6;
+kh_head = 10; kh_slot = 5.2; kh_z = 11; kh_len = 7;   // keyholes in tray back
 
-// ---------- 2D ----------
+/* [Wall mounting] */
+key_x = 30; key_y = 166;
+screw_head = 8.6; screw_shank = 4.4; slot_len = 7;
+
+$fn = 48;
+
+// derived
+in_hw  = win_hw - win_rim;
+in_y0  = win_y0 + win_rim;
+in_y1  = win_y1 - win_rim;
+panel_h = (in_y1 - in_y0) - drop - 2*cl;
+pz     = board_t + gap;          // panel back face
+rim_top = pz + panel_t + 2;
+
+// ---------- helpers ----------
 module outline(o=0) {
   offset(r=o) hull() {
     translate([0, H - W/2]) circle(d=W, $fn=160);
     for (s=[-1,1]) translate([s*(W/2 - r_bot), r_bot]) circle(r=r_bot);
   }
 }
-// opening inside the frame: open at the bottom (horseshoe)
-module opening() {
-  union() {
-    translate([0, H - W/2]) circle(r=R_in, $fn=160);
-    translate([-R_in, -10]) square([2*R_in, H - W/2 + 10]);
-  }
-}
+module rrect(x0,y0,x1,y1,r) translate([x0+r,y0+r]) offset(r=r) square([x1-x0-2*r, y1-y0-2*r]);
 
-module rounded_body(h, o=0) {
-  steps = 10;
+module rounded_slab(h, r) {   // board with soft front edge, flat back
+  steps = 8;
   hull() {
-    linear_extrude(0.01) outline(o - chamfer);
-    translate([0,0,chamfer]) linear_extrude(h - r_edge - chamfer) outline(o);
-    for (i=[0:steps]) let(a = 90*i/steps)
-      translate([0,0,h - r_edge + r_edge*sin(a)])
-        linear_extrude(0.01) outline(o - (r_edge - r_edge*cos(a)));
+    linear_extrude(0.01) outline(-chamfer);
+    translate([0,0,chamfer]) linear_extrude(h - r - chamfer) outline(0);
+    for (i=[0:steps]) let(a=90*i/steps)
+      translate([0,0,h - r + r*sin(a)]) linear_extrude(0.01) outline(-(r - r*cos(a)));
   }
 }
 
-module slot_cut(s, yc) {
-  x0 = s > 0 ? R_in - 0.5 : -(R_in + tab_d + cl);
-  wx = tab_d + cl + 0.5;
-  // locking pocket
-  translate([x0, yc - tab_h/2 - cl, slat_z - cl])
-    cube([wx, tab_h + drop + 2*cl, slat_t + 2*cl]);
-  // entry channel, open to the front
-  translate([x0, yc + drop - tab_h/2 - cl, slat_z - cl])
-    cube([wx, tab_h + 2*cl, T]);
+// hook: straight arm out from the board, 45deg upturned tip, flared root
+module hook(L, d) {
+  cylinder(d1=d+5, d2=d, h=2.5);
+  cylinder(d=d, h=L);
+  hull() { translate([0,0,L]) sphere(d=d); translate([0,tip,L+tip]) sphere(d=d); }
 }
 
-module bulb() {
-  rs = stem_d/2; rg = globe_d/2; L = stem_l;
-  pts = concat(
-    [[0,-0.5],[rs+1.5,-0.5],[rs+1.5,0],[rs,1.5],[rs,L],[rg,L+(rg-rs)]],
-    [for (i=[0:12]) let(a=90*i/12) [rg*cos(a), L+(rg-rs)+rg*sin(a)]]
-  );
-  rotate_extrude($fn=64) polygon(pts);
+// mushroom post the tray hangs on (45deg under the head)
+module post() {
+  stem_l = tray_wall + 0.8;
+  cylinder(d=post_stem, h=stem_l);
+  translate([0,0,stem_l]) cylinder(d1=post_stem, d2=post_head, h=(post_head-post_stem)/2);
+  translate([0,0,stem_l+(post_head-post_stem)/2]) cylinder(d1=post_head, d2=post_head-2, h=1);
 }
 
+// ---------- frame ----------
+module window_rim() {
+  translate([0,0,board_t - 0.5]) linear_extrude(rim_top - board_t + 0.5) difference() {
+    rrect(-win_hw, win_y0, win_hw, win_y1, win_r);
+    rrect(-in_hw, in_y0, in_hw, in_y1, win_r - win_rim/2);
+  }
+}
+module panel_slots() {
+  for (s=[-1,1], tr=tab_rel) let(yc = in_y0 + cl + tr) {
+    x0 = s > 0 ? in_hw - 0.5 : -(in_hw + tab_d + cl);
+    wx = tab_d + cl + 0.5;
+    translate([x0, yc - tab_h/2 - cl, pz - cl]) cube([wx, tab_h + drop + 2*cl, panel_t + 2*cl]);
+    translate([x0, yc + drop - tab_h/2 - cl, pz - cl]) cube([wx, tab_h + 2*cl, 50]);
+  }
+}
+module wall_keyholes() {
+  for (s=[-1,1]) translate([s*key_x, key_y, 0]) {
+    translate([0,0,-1]) cylinder(d=screw_head, h=1 + 5.2);
+    translate([0,0,-1]) hull() { cylinder(d=screw_shank, h=2.8); translate([0,slot_len,0]) cylinder(d=screw_shank, h=2.8); }
+    translate([0,0,1.8]) hull() { cylinder(d=screw_head, h=3.4); translate([0,slot_len,0]) cylinder(d=screw_head, h=3.4); }
+  }
+}
 module frame() {
   difference() {
     union() {
-      difference() {
-        rounded_body(T);
-        // open the inside down to the back plate
-        translate([0,0,plate_t]) linear_extrude(T) difference() {
-          opening();
-          translate([-W, header_y]) square([2*W, H]);   // keep the crown
-        }
-        // crown is only header_t deep
-        translate([0,0,header_t]) linear_extrude(T) intersection() {
-          opening(); translate([-W, header_y]) square([2*W, H]);
-        }
-      }
-      for (i=[0:n_bulbs-1]) translate([(i-(n_bulbs-1)/2)*bulb_dx, bulb_y, plate_t]) bulb();
+      rounded_slab(board_t, r_edge);
+      window_rim();
+      for (i=[0:neck_n-1]) translate([(i-(neck_n-1)/2)*neck_dx, neck_y, board_t - 0.3]) hook(neck_L, neck_d);
+      for (i=[0:brac_n-1]) translate([(i-(brac_n-1)/2)*brac_dx, brac_y, board_t - 0.3]) hook(brac_L, brac_d);
+      for (s=[-1,1]) translate([s*post_x, tray_y0 + kh_z + kh_len, board_t - 0.3]) post();
+      if (name != "") translate([0, name_y, board_t - 0.3]) linear_extrude(name_h + 0.3)
+        text(name, size=name_size, font=name_font, spacing=name_spacing, halign="center", valign="center");
     }
-    for (s=[-1,1], y=slat_ys) slot_cut(s, y);
-    // keyholes (cut from the wall side)
-    for (s=[-1,1]) translate([s*key_x, key_y, 0]) {
-      translate([0,0,-1]) cylinder(d=screw_head, h=1 + 2 + 3.5);
-      translate([0,0,-1]) hull() { cylinder(d=screw_shank, h=3);
-                                   translate([0,slot_len,0]) cylinder(d=screw_shank, h=3); }
-      translate([0,0,2]) hull() { cylinder(d=screw_head, h=3.5);
-                                  translate([0,slot_len,0]) cylinder(d=screw_head, h=3.5); }
-    }
+    panel_slots();
+    wall_keyholes();
   }
-  if (name != "") translate([0, (header_y + H - rim_w)/2 - 4, header_t - 0.5])
-    linear_extrude(1.1) text(name, size=name_size, font=name_font, halign="center", valign="center");
 }
 
-// ---------- slat (prints flat) ----------
-module slat() {
-  bodyw = 2*(R_in - 0.4);
-  tipw  = 2*(R_in + tab_d - 0.2);
+// ---------- earring panel (prints flat) ----------
+module panel() {
+  bw = 2*(in_hw - 0.4);
   difference() {
     union() {
-      hull() for (s=[-1,1]) translate([s*(bodyw/2 - slat_h/2), 0, 0]) cylinder(d=slat_h, h=slat_t);
-      hull() for (s=[-1,1]) translate([s*(tipw/2 - tab_h/2), 0, 0]) cylinder(d=tab_h - 0.2, h=slat_t);
+      linear_extrude(panel_t) rrect(-bw/2, 0, bw/2, panel_h, win_r - win_rim/2 + 1.5);
+      for (s=[-1,1], tr=tab_rel) translate([s > 0 ? bw/2 - 1 : -bw/2 - tab_d + 0.2, tr - tab_h/2 + 0.1, 0])
+        cube([tab_d + 0.8, tab_h - 0.2, panel_t]);
+      // lift handle at the top
+      translate([0, panel_h - 4, panel_t - 0.01]) hull() for (s=[-1,1]) translate([s*12,0,0]) cylinder(d=4.5, h=3);
     }
-    for (x=[-floor((R_in-6)/hole_dx):floor((R_in-6)/hole_dx)])
-      translate([x*hole_dx, 0, -1]) cylinder(d=hole_d, h=slat_t+2, $fn=24);
-    // small chamfer on the front edges
+    cols = floor((bw/2 - 4)/pitch);
+    for (c=[-cols:cols], r=[0:20]) let(x=c*pitch, y=6+r*pitch)
+      if (y < panel_h - 3 && !(abs(x) < 17 && y > panel_h - 9))
+        translate([x, y, -1]) cylinder(d=hole_d, h=panel_t+2, $fn=16);
   }
 }
 
-module slats() for (i=[0:len(slat_ys)-1]) translate([0, i*(slat_h + 4), 0]) slat();
+// ---------- tray (prints upright, open top) ----------
+// local coords: x across, y = depth out from wall (back wall at y=0), z up
+module tray() {
+  difference() {
+    linear_extrude(tray_ht) rrect(-tray_w/2, 0, tray_w/2, tray_dp, tray_r);
+    translate([0,0,tray_wall]) linear_extrude(tray_ht) offset(r=-tray_wall) rrect(-tray_w/2, 0, tray_w/2, tray_dp, tray_r);
+    // keyholes through the back wall: big hole low, slot above
+    for (s=[-1,1]) translate([s*post_x, -1, 0]) rotate([-90,0,0]) mirror([0,1,0]) {
+      translate([0,kh_z,0]) cylinder(d=kh_head, h=tray_wall+2);
+      hull() { translate([0,kh_z,0]) cylinder(d=kh_slot, h=tray_wall+2);
+               translate([0,kh_z+kh_len,0]) cylinder(d=kh_slot, h=tray_wall+2); }
+    }
+  }
+}
 
 if (part == "frame") frame();
-else if (part == "slat") slat();
-else if (part == "slats") slats();
+else if (part == "panel") panel();
+else if (part == "tray") tray();
 else if (part == "assembly") {
   color("#f7d3e3") frame();
-  for (y=slat_ys) translate([0, y, slat_z]) color("#a98be0") slat();
+  color("#a98be0") translate([0, in_y0 + cl, pz]) panel();
+  color("#a98be0") translate([0, tray_y0, board_t]) rotate([90,0,0]) mirror([0,0,1]) rotate([0,0,0]) tray_mapped();
 }
+// tray in frame coords: tray z(up) -> frame y, tray y(depth) -> frame z
+module tray_mapped() multmatrix([[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]]) tray();

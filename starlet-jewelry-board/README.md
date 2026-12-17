@@ -1,26 +1,35 @@
-# Starlet: wall jewelry frame
+# Starlet: wall jewelry organiser for Emma
 
-An Old-Hollywood vanity arch: 110 × 165 mm, standing 19 mm off the wall.
+An Old-Hollywood vanity arch: 120 × 200 mm. The board is 7 mm thick, and the hooks reach about 40 mm off the wall.
 
-- **Earrings:** 4 removable slats with 11 holes each (44 spots). Lift a slat out, put the studs and backs on in your hand, and drop it back in. Each slat also has a 10 mm gap behind it for quick changes, and fish hooks hang through the holes.
-- **Necklaces:** 4 "vanity bulbs" along the open bottom, so chains hang straight down with nothing in the way.
-- **Crown panel:** optional raised name, such as `name = "Emmy";`.
-- **Mounting:** 2 keyholes on the back for #6 / 3.5 mm screws. Leave the screw heads about 3 mm out from the wall, hang the frame on them, and slide it down. It lifts off the wall in one motion.
+| Section | What it does |
+|---|---|
+| **EMMA** | Raised upright marquee letters on the crown (no script). |
+| **Earring panel** | ~100 holes on a 7 mm grid, so pairs sit side by side. **Lifts off**: put studs and backs on in your hand or on a table, then drop it back in. When it's hung, there's a 10 mm gap behind it for the backs. |
+| **Necklace hooks** | Top row of 5 long hooks. Necklaces hang in front of everything below them. |
+| **Bracelet hooks** | Lower row of 4 shorter hooks. |
+| **Tray** | Lifts off. Holds spare studs, rings and anything that doesn't fit elsewhere. |
 
-## Using the slats
-- **Take out:** lift the slat about 7 mm, then pull it toward you.
-- **Put back:** push the slat's ends into the raised openings, then let it drop down. The frame's lip holds it in place.
+## Using it
+- **Earring panel:** hold the little handle, lift the panel about 7 mm, and pull it toward you. To put it back, push it in at the top and let it drop; the frame's lip locks it.
+- **Tray:** lift it about 7 mm and pull it off. To put it back, hang it on the two posts and let it drop.
+- **On the wall:** use 2 × #6 / 3.5 mm screws with the heads about 3 mm out from the wall. Hang the board on them and slide it down.
 
-## Printing: no supports, no assembly beyond dropping in the slats
-| Part | File | Colour idea |
-|---|---|---|
-| Frame | `starlet_frame.stl`, flat back on the bed as exported | glow-in-the-dark pastel |
-| Slats ×4 | `starlet_slats.stl`, flat as exported | duochrome |
+## Printing: 3 parts, no supports
+| Part | File | Orientation | Colour idea |
+|---|---|---|---|
+| Frame | `starlet_frame.stl` | flat back on the bed, as exported | pastel glow, with an optional filament swap (below) |
+| Earring panel | `starlet_panel.stl` | flat, as exported | duochrome |
+| Tray | `starlet_tray.stl` | upright, open top, as exported | duochrome |
 
-- 0.2 mm layers, 3–4 walls, 15 % infill, **supports OFF**.
-- The only bridges are short spans of 5–9 mm (the slat locking pockets and keyhole pockets). The bulbs have 45° undersides.
-- If the slats are too tight or too loose, change `cl` in the .scad file (0.3 mm by default) and reprint only the frame.
+- 0.2 mm layers, 4 walls (makes the hooks strong), 15 % infill, **supports OFF**.
+- The frame is 200 mm tall, so it needs a 220 mm or larger bed.
+- **Two-tone frame:** add a filament change at **z = 7.0 mm**. The board prints pastel, and EMMA, the window frame and the hooks print in the accent colour.
+- Overhangs: the hooks have 45° upturned tips, and the tray posts have 45° heads. The only bridges are the short locking pockets and keyholes.
+- If the panel is too tight or too loose, change `cl` in the .scad file (0.3 mm by default) and reprint the frame.
 
 ## Customising (`starlet.scad`, OpenSCAD)
-- `name` sets the name on the crown. `n_bulbs` and `bulb_dx` set the number and spacing of bulbs.
-- `slat_ys` sets the number and height of the slats. `hole_dx` sets the hole spacing. `slat_z` sets the gap behind the slats.
+- `name`, `name_font` and `name_size` set the name.
+- `neck_n`, `neck_L`, `brac_n` and `brac_L` set the number and length of the hooks.
+- `pitch` sets the earring hole spacing (smaller means more holes).
+- `tray_dp` and `tray_ht` set the tray's depth and height.
